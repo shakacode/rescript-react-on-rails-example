@@ -1,15 +1,28 @@
-version: "3"
 services:
   web:
-    build: "."
-    command: "bundle exec rails s -p 3000 -b '0.0.0.0'"
+    build: .
+    command: bundle exec rails server -b 0.0.0.0 -p 3000
     volumes:
-      - ".:/app"
+      - .:/app
+      - bundle_cache:/usr/local/bundle
+      - node_modules:/app/node_modules
     ports:
       - "3000:3000"
+    environment:
+      DATABASE_HOST: db
+      DATABASE_USERNAME: postgres
+      DATABASE_PASSWORD: postgres
     depends_on:
-      - "db"
+      - db
   db:
-    image: "postgres"
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
     volumes:
-      - "./tmp/db:/var/lib/postgresql/data"
+      - pg_data:/var/lib/postgresql/data
+
+volumes:
+  pg_data:
+  bundle_cache:
+  node_modules:
